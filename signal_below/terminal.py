@@ -1,8 +1,12 @@
 """Draw the station and map keyboard input to game actions."""
 
+import webbrowser
+
 from .engine import Game, MAX_HEALTH, MAX_POWER
 from .generation import generate_level, new_seed
 from .storage import load_game, save_game
+
+LOSE_URL = "https://www.youtube.com/watch?v=xvFZjo5PgG0"
 
 LEGEND = (
     "@ You     E Lift",
@@ -65,6 +69,14 @@ def draw(screen, curses, game: Game):
     screen.refresh()
 
 
+def open_lose_redirect(url: str = LOSE_URL) -> bool:
+    """Open the loss redirect URL in the user's browser."""
+    try:
+        return webbrowser.open(url)
+    except (OSError, webbrowser.Error):
+        return False
+
+
 def run(screen, curses, game: Game, save_path):
     try:
         curses.curs_set(0)
@@ -80,6 +92,7 @@ def run(screen, curses, game: Game, save_path):
     while True:
         draw(screen, curses, game)
         key = screen.getch()
+        previous_status = game.status
         if key == ord("q"):
             return
         if key == ord("n"):
@@ -93,6 +106,7 @@ def run(screen, curses, game: Game, save_path):
         elif key == ord("l"):
             try:
                 game = load_game(save_path)
+                previous_status = game.status
             except (OSError, ValueError) as error:
                 game.message = f"Load failed: {getattr(error, 'strerror', None) or error}."
         elif key in movement:
@@ -101,3 +115,6 @@ def run(screen, curses, game: Game, save_path):
             game.scan()
         elif key == ord(" "):
             game.wait()
+        if previous_status != "lost" and game.status == "lost":
+            draw(screen, curses, game)
+            open_lose_redirect()
