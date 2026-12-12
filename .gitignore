@@ -1,0 +1,4 @@
+__pycache__/
+*.py[cod]
+signal-below-save.json
+.venv/
