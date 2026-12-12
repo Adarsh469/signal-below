@@ -59,6 +59,7 @@ class GameTests(unittest.TestCase):
             with self.subTest(sector=sector):
                 first = generate_level(sector, 42)
                 self.assertEqual(first, generate_level(sector, 42))
+                self.assertEqual(len(first.batteries), 4)
                 other = generate_level(sector, 314)
                 self.assertNotEqual(first.layout, other.layout)
                 self.assertNotEqual(first.drones, other.drones)
@@ -82,6 +83,15 @@ class GameTests(unittest.TestCase):
             self.assertEqual(game.drones, set(level.drones))
             self.assertEqual(game.position, level.start)
             self.assertEqual(game.health, MAX_HEALTH - 1)
+
+    def test_battery_records_safe_mock_restart_without_host_action(self):
+        level = parse_level("test", "#######\n#@BC.E#\n#######")
+        game = Game(level)
+        game.move((1, 0))
+        self.assertEqual(game.restart_events, [
+            {"action": "mock_restart", "reason": "battery pickup", "executed": "false"}
+        ])
+        self.assertIn("Mock restart requested", game.message)
 
     def test_seeded_save_and_legacy_save(self):
         with TemporaryDirectory() as tmp:

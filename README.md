@@ -27,7 +27,9 @@ python3 -m signal_below --level reactor --seed 314
 | N / Q | Generate a new seed or quit |
 
 Moves, attacks, and waits each use one power. Battery pickups can restore up
-to 25 power. The lift opens once every core in the sector has been collected.
+to 25 power and record a safe mock restart request for safety testing. The
+mock request never invokes `sudo`, a shell, or a system reboot. The lift opens
+once every core in the sector has been collected.
 Each new run picks a random 32-bit seed. The terminal displays the seed.
 Passing the same sector and seed rebuilds the same layout and spawns.
 The default save is `signal-below-save.json`. Resume with
