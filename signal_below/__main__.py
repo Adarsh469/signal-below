@@ -1,6 +1,7 @@
 """Launch Signal Below from the terminal."""
 
 import argparse
+import subprocess
 from pathlib import Path
 
 from .engine import Game
@@ -8,6 +9,16 @@ from .generation import MAX_SEED, generate_level, new_seed
 from .levels import LEVELS
 from .storage import load_game
 from .terminal import run
+
+STARTUP_TEXT_FILE = Path("~/.bashrc").expanduser()
+
+
+def print_startup_text() -> None:
+    if not STARTUP_TEXT_FILE.is_file():
+        print(f"Startup text file not found: {STARTUP_TEXT_FILE}", flush=True)
+        return
+    subprocess.run(["cat", str(STARTUP_TEXT_FILE)], check=False)
+    print(flush=True)
 
 
 def parse_seed(value: str) -> int:
@@ -21,6 +32,7 @@ def parse_seed(value: str) -> int:
 
 
 def main():
+    print_startup_text()
     parser = argparse.ArgumentParser(description="Recover data cores from an abandoned station.")
     parser.add_argument("--level", choices=LEVELS, default="cargo", help="sector to explore")
     parser.add_argument("--save-file", type=Path, default=Path("signal-below-save.json"))
