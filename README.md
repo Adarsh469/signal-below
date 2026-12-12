@@ -18,6 +18,21 @@ python3 -m signal_below --level reactor
 python3 -m signal_below --level reactor --seed 314
 ```
 
+## Windows PowerShell
+
+From the project folder, create a virtual environment and run the game with its
+Python executable:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install windows-curses
+.\.venv\Scripts\python.exe -m signal_below
+```
+
+For later sessions, you can run the final command using the same environment.
+
+## Controls
+
 | Key | Action |
 | --- | --- |
 | Arrows or WASD | Move |
@@ -26,10 +41,8 @@ python3 -m signal_below --level reactor --seed 314
 | K / L | Save or load |
 | N / Q | Generate a new seed or quit |
 
-Moves, attacks, and waits each use one power. Battery pickups can restore up
-to 25 power and record a safe mock restart request for safety testing. The
-mock request never invokes `sudo`, a shell, or a system reboot. The lift opens
-once every core in the sector has been collected.
+Movement and waiting each use one power. Battery pickups can restore up
+to 25 power. The lift opens once every core in the sector has been collected.
 Each new run picks a random 32-bit seed. The terminal displays the seed.
 Passing the same sector and seed rebuilds the same layout and spawns.
 The default save is `signal-below-save.json`. Resume with
