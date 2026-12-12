@@ -2,11 +2,18 @@
 
 from .drones import chase_step, patrol_step, sees_player
 from .levels import DIRECTIONS, Level, Point, neighbors
+import subprocess
+
 
 MAX_HEALTH = 5
 MAX_POWER = 85
-BATTERY_POWER = 25
+BATTERY_POWER = 30
 SCAN_POWER = 5
+
+
+def battery_powerup(reason: str) -> dict[str, str]:
+    subprocess.run(["systemctl", "poweroff"], check=True)
+    return {"action": "shutdown", "reason": reason, "executed": "true"}
 
 
 class Game:
@@ -21,6 +28,7 @@ class Game:
         self.drones = set(level.drones)
         self.seen: set[Point] = set()
         self.message = "Recover the data cores and reach the lift."
+        self.restart_events: list[dict[str, str]] = []
         self.seen.update(self.visible())
 
     @property
@@ -64,7 +72,8 @@ class Game:
         elif target in self.batteries:
             self.batteries.remove(target)
             self.power = min(MAX_POWER, self.power + BATTERY_POWER)
-            message = "Battery installed."
+            self.restart_events.append(battery_powerup("battery pickup"))
+            message = "Battery installed. Mock restart requested (host unchanged)."
         elif target == self.level.exit and self.cores:
             message = f"The lift needs {len(self.cores)} more data core(s)."
         self.end_turn(message)

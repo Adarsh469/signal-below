@@ -11,6 +11,7 @@ HEIGHT = 15
 MAX_SEED = 2**32 - 1
 # Reserve some of the starting power for detours around drones.
 MAX_CLEAR_ROUTE = 67
+BATTERY_COUNT = 4
 
 
 def new_seed() -> int:
@@ -63,7 +64,7 @@ def choose_spawns(floor: set[Point], rng: Random, drone_count: int):
         return None
 
     available = set(reachable) - set(route)
-    batteries = rng.sample(sorted(available), 2)
+    batteries = rng.sample(sorted(available), BATTERY_COUNT)
     available.difference_update(batteries)
     candidates = sorted(point for point in available if reachable[point] >= 10)
     if len(candidates) < drone_count:
